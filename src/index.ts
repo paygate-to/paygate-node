@@ -1,4 +1,4 @@
-export { PayGate, VERSION, DEFAULT_API_DOMAIN, DEFAULT_CHECKOUT_DOMAIN, type PayGateOptions } from './client.js';
+export { PayGate, VERSION, type PayGateOptions } from './client.js';
 export { CardApi, type CardWallet, type CardProvider, type CardPaymentStatus, type PaymentUrlOptions } from './card.js';
 export {
   CryptoApi,

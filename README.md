@@ -36,8 +36,13 @@ npm install paygate-to
 ```js
 import { PayGate } from 'paygate-to';            // or: const { PayGate } = require('paygate-to');
 
-const paygate = new PayGate();
+const paygate = new PayGate({
+  apiDomain: 'api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to', // required: your dedicated endpoint or own API domain
+  checkoutDomain: 'checkout.yourshop.com',                        // your own domain, for hosted payment pages
+});
 ```
+
+`apiDomain` is required. Get your free DDoS-protected dedicated endpoint from the [custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint), or use your own API domain. The shared `api.paygate.to` no longer accepts requests, and PayGate addresses such as `checkout.paygate.to` are not accepted as `checkoutDomain`.
 
 ## Card payments
 
@@ -189,6 +194,7 @@ The published key is bundled under the id `v1`. If PayGate.to introduces a new k
 import { readFile } from 'node:fs/promises';
 
 const paygate = new PayGate({
+  apiDomain: process.env.PAYGATE_API_DOMAIN,
   callbacks: {
     keyResolver: (keyId) => readFile(`./keys/paygate_callback_public_${keyId}.pem`, 'utf8').catch(() => null),
   },
@@ -202,7 +208,7 @@ Concurrent lookups for one key id share a call. An id the resolver doesn't know 
 ```js
 // Use your own checkout domain and branding (hosted pages)
 const paygate = new PayGate({
-  apiDomain: 'api-yourshop-1a2b3c.paygate.to',   // your free dedicated endpoint
+  apiDomain: 'api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to',   // your free dedicated endpoint
   checkoutDomain: 'pay.yourshop.com',
 });
 paygate.card.paymentUrl(wallet, '25', email, 'USD', {
@@ -241,8 +247,8 @@ Amounts are returned as plain decimal strings (`'0.00001'`, never `1e-5`), so th
 
 ```js
 new PayGate({
-  apiDomain: 'api.paygate.to',            // or your dedicated endpoint
-  checkoutDomain: 'checkout.paygate.to',  // or your white-label domain
+  apiDomain: 'api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to', // required: dedicated endpoint or own API domain
+  checkoutDomain: 'checkout.yourshop.com', // your own domain; required for hosted payment URLs
   timeoutMs: 30000,
   retries: 1,                             // extra attempts for GET on network errors; POST and createSwap() are never retried
   userAgent: 'my-shop/2.0',
@@ -296,7 +302,7 @@ Callbacks need a public URL, so the example must be served from a public address
 
 ```bash
 npm test                                           # build, then unit tests (no network)
-PAYGATE_INTEGRATION=1 npm run test:integration     # read-only calls to the live API
+PAYGATE_INTEGRATION=1 PAYGATE_API_DOMAIN=api-yourshop-….paygate.to npm run test:integration   # live API, through your endpoint
 ```
 
 In your own tests, pass a fake `fetch` to `PayGate`. `test/helpers.mjs` shows how. To test your callback handler, create a `CallbackVerifier` with your own test key pair (`new CallbackVerifier({ keys: { v1: testPublicPem } })`) and sign the URL with `crypto.sign('sha256', …)`.

@@ -3,16 +3,17 @@ import { CardApi } from './card.js';
 import { CryptoApi } from './crypto.js';
 import { InvalidArgumentError } from './errors.js';
 import { Requester, type FetchLike } from './http.js';
-import { normaliseHost } from './support.js';
+import { apiDomain, checkoutDomain } from './support.js';
 
-export const VERSION = '1.2.0';
-export const DEFAULT_API_DOMAIN = 'api.paygate.to';
-export const DEFAULT_CHECKOUT_DOMAIN = 'checkout.paygate.to';
+export const VERSION = '2.0.0';
 
 export interface PayGateOptions {
-  /** Host for API calls. Default api.paygate.to; use your free dedicated endpoint in production. */
-  apiDomain?: string;
-  /** Host of the hosted payment pages. Default checkout.paygate.to, or your white-label domain. */
+  /**
+   * Required. Host for API calls: your free dedicated endpoint (api-….paygate.to) or your own API domain.
+   * The shared api.paygate.to no longer accepts requests.
+   */
+  apiDomain: string;
+  /** Your own domain for the hosted payment pages (required to build hosted payment URLs). PayGate addresses are not accepted. */
   checkoutDomain?: string;
   /** Milliseconds before a request is abandoned (default 30000). */
   timeoutMs?: number;
@@ -32,8 +33,10 @@ const KNOWN = ['apiDomain', 'checkoutDomain', 'timeoutMs', 'retries', 'fetch', '
  * Entry point of the PayGate.to Node.js SDK.
  *
  *   import { PayGate } from 'paygate-to';
- *   const paygate = new PayGate();                                          // shared api.paygate.to
- *   const paygate = new PayGate({ apiDomain: 'api-myshop-1a2b3c.paygate.to' }); // your dedicated endpoint
+ *   const paygate = new PayGate({
+ *     apiDomain: 'api-myshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to', // required: your dedicated endpoint or own API domain
+ *     checkoutDomain: 'checkout.myshop.com',                        // your own domain, for hosted payment pages
+ *   });
  *
  *   paygate.card        // card payments, payouts in USDC
  *   paygate.crypto      // crypto payments with a QR code on your site, or the hosted multi-coin page
@@ -46,13 +49,13 @@ export class PayGate {
   readonly apiDomain: string;
   readonly checkoutDomain: string;
 
-  constructor(options: PayGateOptions = {}) {
+  constructor(options: PayGateOptions = {} as PayGateOptions) {
     const unknown = Object.keys(options).filter((key) => !KNOWN.includes(key));
     if (unknown.length > 0) {
       throw new InvalidArgumentError(`Unknown option(s): ${unknown.join(', ')}. Known options: ${KNOWN.join(', ')}.`);
     }
-    this.apiDomain = normaliseHost(options.apiDomain || DEFAULT_API_DOMAIN, 'apiDomain');
-    this.checkoutDomain = normaliseHost(options.checkoutDomain || DEFAULT_CHECKOUT_DOMAIN, 'checkoutDomain');
+    this.apiDomain = apiDomain(options.apiDomain);
+    this.checkoutDomain = options.checkoutDomain ? checkoutDomain(options.checkoutDomain) : '';
 
     const fetchImpl = options.fetch ?? (globalThis.fetch as unknown as FetchLike | undefined);
     if (typeof fetchImpl !== 'function') {

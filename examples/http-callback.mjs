@@ -1,6 +1,6 @@
 // A callback endpoint with nothing but Node's http module.
 //
-//   PAYGATE_CALLBACK_SECRET=... PAYGATE_SITE_URL=https://shop.example node examples/http-callback.mjs
+//   PAYGATE_API_DOMAIN=api-….paygate.to PAYGATE_CALLBACK_SECRET=... PAYGATE_SITE_URL=https://shop.example node examples/http-callback.mjs
 
 import { createServer } from 'node:http';
 import { CallbackData, CallbackToken, PayGate } from 'paygate-to';
@@ -9,7 +9,7 @@ if (!process.env.PAYGATE_SITE_URL) {
   throw new Error('Set PAYGATE_SITE_URL to the public URL of this server.');
 }
 
-const paygate = new PayGate();
+const paygate = new PayGate({ apiDomain: process.env.PAYGATE_API_DOMAIN });
 const tokens = new CallbackToken(process.env.PAYGATE_CALLBACK_SECRET);
 const CALLBACK_URL = `${process.env.PAYGATE_SITE_URL.replace(/\/+$/, '')}/paygate/callback`;
 const credited = new Set(); // use your database

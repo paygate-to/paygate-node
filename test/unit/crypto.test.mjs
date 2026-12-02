@@ -8,7 +8,7 @@ let http;
 let crypto;
 beforeEach(() => {
   http = new FakeFetch();
-  crypto = new PayGate({ fetch: http.fetch }).crypto;
+  crypto = new PayGate({ apiDomain: 'api-test8585859-0123456789abcdef01234567.paygate.to', checkoutDomain: 'checkout.example8585859.com', fetch: http.fetch }).crypto;
 });
 
 test('coin identifiers', () => {
@@ -90,7 +90,7 @@ test('mass payout', async () => {
   http.respond({ address_in: 'bc1qin' });
   await crypto.createMassPayoutWallet('btc', CALLBACK, { bc1qa: 0.33, bc1qb: 0.33, bc1qc: 0.33 }, { pending: true });
   assert.equal(http.last.method, 'POST');
-  assert.equal(http.last.url, 'https://api.paygate.to/crypto/btc/mass-payout.php?pending=1');
+  assert.equal(http.last.url, 'https://api-test8585859-0123456789abcdef01234567.paygate.to/crypto/btc/mass-payout.php?pending=1');
   assert.deepEqual(JSON.parse(http.last.body).fees, { bc1qa: 0.33, bc1qb: 0.33, bc1qc: 0.33 });
 
   http.respond({ estimated_cost: '0.0001', estimated_cost_currency: { USD: 6 } });
@@ -110,14 +110,14 @@ test('qrCode', async () => {
 test('hosted wallet and page link', async () => {
   http.respond({ payment_token: 'tok%2B%3D', callback_url: CALLBACK, ipn_token: 'aXBu' });
   const hosted = await crypto.createHostedWallet({ BTC: 'bc1qmine', evm: '0xMine', solana: '' }, '25.50', 'eur', CALLBACK);
-  assert.equal(http.last.url, 'https://api.paygate.to/crypto/multi-hosted-wallet.php');
+  assert.equal(http.last.url, 'https://api-test8585859-0123456789abcdef01234567.paygate.to/crypto/multi-hosted-wallet.php');
   assert.deepEqual(JSON.parse(http.last.body), { btc: 'bc1qmine', evm: '0xMine', fiat_amount: 25.5, fiat_currency: 'EUR', callback: CALLBACK });
   assert.equal(hosted.paymentToken, 'tok%2B%3D');
   assert.equal(
     crypto.hostedPaymentUrl(hosted, { addFees: true, branding: { theme: 'dark', domain: 'pay.myshop.com' } }),
-    'https://checkout.paygate.to/crypto/hosted.php?payment_token=tok%2B%3D&add_fees=1&theme=dark&domain=pay.myshop.com',
+    'https://checkout.example8585859.com/crypto/hosted.php?payment_token=tok%2B%3D&add_fees=1&theme=dark&domain=pay.myshop.com',
   );
-  assert.equal(crypto.hostedPaymentUrl('tok%2B%3D'), 'https://checkout.paygate.to/crypto/hosted.php?payment_token=tok%2B%3D&add_fees=0');
+  assert.equal(crypto.hostedPaymentUrl('tok%2B%3D'), 'https://checkout.example8585859.com/crypto/hosted.php?payment_token=tok%2B%3D&add_fees=0&domain=checkout.example8585859.com');
 });
 
 test('XRP wallets keep the destination tag', async () => {

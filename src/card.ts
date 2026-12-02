@@ -11,6 +11,7 @@ import {
   validateWallet,
   type Amount,
   type Branding,
+  requireCheckoutHost,
 } from './support.js';
 
 /** The wallet created for one card order. */
@@ -155,10 +156,14 @@ export class CardApi {
         throw new InvalidArgumentError('Branding options only apply to the hosted multi-provider page (no provider).');
       }
       const query = { address: addressIn, amount: value, provider: options.provider.trim(), email: customer, currency: code };
-      return `https://${this.checkoutHost}/process-payment.php${queryString(query, ['address'])}`;
+      return `https://${requireCheckoutHost(this.checkoutHost)}/process-payment.php${queryString(query, ['address'])}`;
     }
-    const query = { address: addressIn, amount: value, email: customer, currency: code, ...validateBranding(options.branding) };
-    return `https://${this.checkoutHost}/pay.php${queryString(query, ['address'])}`;
+    const host = requireCheckoutHost(this.checkoutHost);
+    // The hosted page builds its links on `domain`; without it a page served through your own
+    // server (not the white-label worker) would point at the old shared checkout address.
+    const query: Record<string, string> = { address: addressIn, amount: value, email: customer, currency: code, ...validateBranding(options.branding) };
+    if (!query.domain) query.domain = host;
+    return `https://${host}/pay.php${queryString(query, ['address'])}`;
   }
 
   /** All card providers with their status, fees and minimum order (GET /control/provider-status/). */

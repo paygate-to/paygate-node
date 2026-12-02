@@ -90,6 +90,43 @@ export function normaliseHost(value: string, label: string): string {
   return host;
 }
 
+/** PayGate's own addresses: paygate.to, paygate.sbs and their subdomains. */
+export function isPayGateHost(host: string): boolean {
+  return host === 'paygate.to' || host === 'paygate.sbs' || /\.paygate\.(to|sbs)$/.test(host);
+}
+
+/**
+ * The API host: a dedicated PayGate endpoint (api-….paygate.to) or your own API domain.
+ * The shared api.paygate.to no longer accepts requests, so it (and any other PayGate address) is refused.
+ */
+export function apiDomain(value: string | undefined): string {
+  if (!value || String(value).trim() === '') {
+    throw new InvalidArgumentError('apiDomain is required: use your free dedicated API endpoint (api-yourshop-….paygate.to) from https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint, or your own API domain. The shared api.paygate.to no longer accepts requests.');
+  }
+  const host = normaliseHost(value, 'apiDomain');
+  if (isPayGateHost(host) && !/^api-(?:[a-z0-9]{1,34}-)?[0-9a-f]{24}\.paygate\.to$/.test(host)) {
+    throw new InvalidArgumentError(`apiDomain "${value}" is not a dedicated PayGate endpoint. Use your free dedicated API endpoint (api-yourshop-….paygate.to) or your own API domain; the shared api.paygate.to no longer accepts requests.`);
+  }
+  return host;
+}
+
+/** Your own checkout domain for the hosted payment pages; PayGate addresses such as checkout.paygate.to are refused. */
+export function checkoutDomain(value: string): string {
+  const host = normaliseHost(value, 'checkoutDomain');
+  if (isPayGateHost(host)) {
+    throw new InvalidArgumentError(`checkoutDomain "${value}" is a PayGate address. Use your own checkout domain (for example checkout.yourdomain.com) from https://paygate.to/white-label-api-custom-domain-guide/.`);
+  }
+  return host;
+}
+
+/** Hosted payment pages need your own checkout domain. */
+export function requireCheckoutHost(host: string): string {
+  if (host === '') {
+    throw new InvalidArgumentError('checkoutDomain is required for hosted payment pages: pass your own checkout domain (for example checkout.yourdomain.com) to new PayGate().');
+  }
+  return host;
+}
+
 /** A wallet address: non-empty, no spaces. Its format is checked by PayGate.to. */
 export function validateWallet(value: string, label: string): string {
   const wallet = String(value ?? '').trim();

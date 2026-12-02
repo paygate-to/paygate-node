@@ -18,7 +18,7 @@ let http;
 let card;
 beforeEach(() => {
   http = new FakeFetch();
-  card = new PayGate({ fetch: http.fetch }).card;
+  card = new PayGate({ apiDomain: 'api-test8585859-0123456789abcdef01234567.paygate.to', checkoutDomain: 'checkout.example8585859.com', fetch: http.fetch }).card;
 });
 
 test('createWallet encodes the callback once', async () => {
@@ -45,7 +45,7 @@ test('callback must not carry PayGate parameter names', async () => {
 
 test('an injected address is encoded, not passed through', () => {
   assert.ok(card.paymentUrl('abc%2Fdef&domain=evil.example', '10', 'a@b.co', 'USD').startsWith(
-    'https://checkout.paygate.to/pay.php?address=abc%252Fdef%26domain%3Devil.example&amount=10'));
+    'https://checkout.example8585859.com/pay.php?address=abc%252Fdef%26domain%3Devil.example&amount=10'));
 });
 
 test('missing address_in is an API error', async () => {
@@ -78,7 +78,7 @@ test('mass payout posts JSON', async () => {
   http.respond(walletResponse);
   await card.createMassPayoutWallet(CALLBACK, { '0xA': 0.5, '0xB': '0.49' });
   assert.equal(http.last.method, 'POST');
-  assert.equal(http.last.url, 'https://api.paygate.to/control/mass-payout.php');
+  assert.equal(http.last.url, 'https://api-test8585859-0123456789abcdef01234567.paygate.to/control/mass-payout.php');
   assert.equal(http.last.headers['Content-Type'], 'application/json');
   assert.deepEqual(JSON.parse(http.last.body), { callback: CALLBACK, fees: { '0xA': 0.5, '0xB': 0.49 } });
 });
@@ -91,7 +91,7 @@ test('mass payout is limited to 19 wallets', async () => {
 test('paymentUrl keeps address_in encoded once', () => {
   assert.equal(
     card.paymentUrl(ADDRESS_IN, 49.9, 'buyer+1@example8585859.com', 'eur'),
-    `https://checkout.paygate.to/pay.php?address=${ADDRESS_IN}&amount=49.9&email=buyer%2B1%40example8585859.com&currency=EUR`,
+    `https://checkout.example8585859.com/pay.php?address=${ADDRESS_IN}&amount=49.9&email=buyer%2B1%40example8585859.com&currency=EUR&domain=checkout.example8585859.com`,
   );
   assert.match(card.paymentUrl({ addressIn: 'abc+/=' }, '10', 'a@b.co', 'USD'), /address=abc%2B%2F%3D&/);
 });
@@ -99,7 +99,7 @@ test('paymentUrl keeps address_in encoded once', () => {
 test('paymentUrl with a provider', () => {
   assert.equal(
     card.paymentUrl(ADDRESS_IN, '100', 'a@b.co', 'USD', { provider: 'wert' }),
-    `https://checkout.paygate.to/process-payment.php?address=${ADDRESS_IN}&amount=100&provider=wert&email=a%40b.co&currency=USD`,
+    `https://checkout.example8585859.com/process-payment.php?address=${ADDRESS_IN}&amount=100&provider=wert&email=a%40b.co&currency=USD`,
   );
   assert.throws(() => card.paymentUrl(ADDRESS_IN, '100', 'a@b.co', 'USD', { provider: 'wert', branding: { theme: 'red' } }), InvalidArgumentError);
 });

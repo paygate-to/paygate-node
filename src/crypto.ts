@@ -13,6 +13,7 @@ import {
   validateWallet,
   type Amount,
   type Branding,
+  requireCheckoutHost,
 } from './support.js';
 
 /**
@@ -272,8 +273,11 @@ export class CryptoApi {
     if (!token || token.trim() === '') {
       throw new InvalidArgumentError('payment_token is empty: create the hosted wallet first.');
     }
-    const query = { payment_token: token, add_fees: options.addFees ? '1' : '0', ...validateBranding(options.branding) };
-    return `https://${this.checkoutHost}/crypto/hosted.php${queryString(query, ['payment_token'])}`;
+    const host = requireCheckoutHost(this.checkoutHost);
+    // The hosted page loads its data through `domain` (see CardApi.paymentUrl).
+    const query: Record<string, string> = { payment_token: token, add_fees: options.addFees ? '1' : '0', ...validateBranding(options.branding) };
+    if (!query.domain) query.domain = host;
+    return `https://${host}/crypto/hosted.php${queryString(query, ['payment_token'])}`;
   }
 
   /**

@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-02
+
+### Changed (breaking)
+- `apiDomain` is required: your free dedicated API endpoint (`api-….paygate.to`) or your own API
+  domain. The shared `api.paygate.to` no longer accepts requests, so the client no longer falls back
+  to it and refuses it (and any other PayGate address that is not a dedicated endpoint).
+- `checkoutDomain` must be your own domain; PayGate addresses such as `checkout.paygate.to` are refused.
+  Building a hosted payment URL (`card.paymentUrl()`, `crypto.hostedPaymentUrl()`) without one throws
+  `InvalidArgumentError`.
+
+### Changed
+- Hosted payment URLs now include `domain=<your checkout domain>` unless you pass your own `domain`
+  in the branding options. The hosted pages build their links and API calls on it, so they also work
+  when your checkout domain is a reverse proxy on your own server instead of the white-label worker.
+
+### Removed
+- The `DEFAULT_API_DOMAIN` and `DEFAULT_CHECKOUT_DOMAIN` exports.
+
 ## [1.2.0] - 2026-11-14
 
 ### Added

@@ -5,10 +5,13 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { PayGate } from '../../dist/esm/index.js';
 
-const enabled = process.env.PAYGATE_INTEGRATION === '1';
-const paygate = enabled ? new PayGate(process.env.PAYGATE_API_DOMAIN ? { apiDomain: process.env.PAYGATE_API_DOMAIN } : {}) : null;
+const enabled = process.env.PAYGATE_INTEGRATION === '1' && !!process.env.PAYGATE_API_DOMAIN;
+const paygate = enabled ? new PayGate({
+  apiDomain: process.env.PAYGATE_API_DOMAIN,
+  checkoutDomain: process.env.PAYGATE_CHECKOUT_DOMAIN || 'checkout.example8585859.com',
+}) : null;
 
-describe('live API', { skip: !enabled && 'set PAYGATE_INTEGRATION=1 to call the live API' }, () => {
+describe('live API', { skip: !enabled && 'set PAYGATE_INTEGRATION=1 and PAYGATE_API_DOMAIN (your dedicated endpoint) to call the live API' }, () => {
   test('coin list', async () => {
     const coins = await paygate.crypto.coins();
     assert.ok(coins.btc);

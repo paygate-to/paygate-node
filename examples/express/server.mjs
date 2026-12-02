@@ -6,8 +6,8 @@
 //   PAYGATE_EVM_WALLET       your EVM wallet: ETH, USDT and USDC on ERC20, BEP20, Polygon...
 //   PAYGATE_CALLBACK_SECRET  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 //   PAYGATE_SITE_URL         public URL of this server, e.g. https://shop.example
-//   PAYGATE_API_DOMAIN       optional: your dedicated API endpoint
-//   PAYGATE_CHECKOUT_DOMAIN  optional: your white-label checkout domain
+//   PAYGATE_API_DOMAIN       required: your dedicated API endpoint (api-….paygate.to) or your own API domain
+//   PAYGATE_CHECKOUT_DOMAIN  your own checkout domain, required for the hosted payment pages
 //   PORT                     default 3000
 //
 //   npm install && npm start
@@ -25,7 +25,7 @@ const env = (name) => {
 };
 
 const paygate = new PayGate({
-  apiDomain: process.env.PAYGATE_API_DOMAIN || undefined,
+  apiDomain: env('PAYGATE_API_DOMAIN'),
   checkoutDomain: process.env.PAYGATE_CHECKOUT_DOMAIN || undefined,
 });
 const tokens = new CallbackToken(env('PAYGATE_CALLBACK_SECRET'));
